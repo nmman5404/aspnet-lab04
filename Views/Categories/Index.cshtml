@@ -1,0 +1,30 @@
+@model List<MedicalSupplies.Mvc.ViewModels.CategoryListItemViewModel>
+
+@{ ViewData["Title"] = "Danh mục vật tư"; }
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Danh mục vật tư</h2>
+        <p class="page-description">Báo cáo kiểm tra Relationship 1-N (Category - Supply) bằng Include và AsNoTracking.</p>
+    </div>
+</div>
+
+<table class="table table-bordered table-striped bg-white shadow-sm">
+    <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Tên danh mục</th>
+            <th>Số lượng loại vật tư y tế</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td class="fw-bold text-primary">@item.Name</td>
+                <td><span class="badge bg-info text-dark">@item.TotalSupplies vật tư</span></td>
+            </tr>
+        }
+    </tbody>
+</table>

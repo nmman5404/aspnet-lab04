@@ -1,0 +1,54 @@
+@model MedicalSupplies.Mvc.ViewModels.IssueCreateViewModel
+
+@{
+    ViewData["Title"] = "Tạo Phiếu Xuất Kho";
+    var supplies = ViewBag.Supplies as List<MedicalSupplies.Mvc.ViewModels.SupplyListItemViewModel>;
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Tạo Phiếu Xuất Kho</h2>
+        <p class="page-description">Sử dụng EF Core Transaction: Lưu phiếu xuất, lưu chi tiết và trừ tồn kho.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <form class="p-4 bg-white shadow-sm rounded-3 border" asp-controller="Issues" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3 fw-bold"></div>
+
+            <div class="mb-3">
+                <label asp-for="SupplyId" class="form-label fw-bold">Chọn vật tư</label>
+                <select asp-for="SupplyId" class="form-select">
+                    <option value="">-- Chọn vật tư cần xuất --</option>
+                    @if (supplies != null)
+                    {
+                        foreach (var supply in supplies)
+                        {
+                            <option value="@supply.Id">@supply.Name (Tồn: @supply.Quantity)</option>
+                        }
+                    }
+                </select>
+                <span asp-validation-for="SupplyId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Quantity" class="form-label fw-bold">Số lượng xuất</label>
+                <input asp-for="Quantity" class="form-control" type="number" />
+                <span asp-validation-for="Quantity" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Note" class="form-label fw-bold">Ghi chú (Tùy chọn)</label>
+                <input asp-for="Note" class="form-control" placeholder="VD: Xuất cho phòng mổ số 3..." />
+            </div>
+
+            <button type="submit" class="btn btn-warning w-100 fw-bold">Xác nhận Xuất kho</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

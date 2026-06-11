@@ -5,61 +5,61 @@
 <div class="lab-hero">  
     <h1>Hệ Thống Quản Lý Vật Tư Y Tế</h1>  
     <p>  
-        Phiên bản nâng cấp - ASP.NET Core MVC Lab03<br />  
-        Áp dụng Layout, Partial View, Tag Helpers, Form GET/POST và Validation.
+        Phiên bản nâng cấp - ASP.NET Core MVC Lab 04<br />  
+        Áp dụng EF Core Database, Service/Repository Pattern, Transaction và Options Pattern.
     </p>  
 </div>  
   
 <div class="info-panel">  
-    <h4 class="mb-3">Mục tiêu đạt được trong Lab 03:</h4>  
+    <h4 class="mb-3">Mục tiêu đạt được trong Lab 04:</h4>  
     <ul class="flow-list">  
-        <li>🚀 <strong>Layout & Partial View:</strong> Tái sử dụng giao diện, chuyển đổi danh sách từ dạng Bảng sang Grid Card.</li>  
-        <li>🔍 <strong>Tìm kiếm (GET):</strong> Form tìm kiếm vật tư kết hợp Query String và Model Binding.</li>  
-        <li>📝 <strong>Thêm mới (POST):</strong> Form nhập liệu an toàn với Tag Helpers và Data Annotations Validation.</li>  
-        <li>✅ <strong>Trải nghiệm UX:</strong> Hiển thị thông báo bằng TempData và áp dụng PRG Pattern tránh submit nhầm.</li>  
+        <li>🗄️ <strong>Cơ sở dữ liệu thật (EF Core):</strong> Chuyển đổi dữ liệu từ RAM xuống SQLite bằng Entity Framework Core & Migration.</li>  
+        <li>🏗️ <strong>Kiến trúc 3 lớp:</strong> Phân tách hoàn toàn trách nhiệm Controller ➔ Service ➔ Repository thông qua Dependency Injection.</li>  
+        <li>⚙️ <strong>Options Pattern:</strong> Đọc và binding cấu hình linh hoạt (LowStockThreshold) từ file <code>appsettings.json</code>.</li>  
+        <li>🛡️ <strong>Transaction & Relationship:</strong> Truy vấn quan hệ 1-N bằng <code>Include</code>, <code>AsNoTracking</code> và nghiệp vụ xuất kho an toàn với Transaction (Rollback khi có lỗi).</li>  
     </ul>  
 </div>  
   
-<h3 class="text-center mt-5 mb-4 fw-bold">Khám phá các chức năng</h3>  
+<h3 class="text-center mt-5 mb-4 fw-bold">Khám phá các tính năng Lab 04</h3>  
   
 <div class="row text-center g-4 justify-content-center mb-5">  
-    <!-- Card Danh sách -->
+    <!-- Card Danh sách Vật tư (DB) -->
     <div class="col-md-3">
         <div class="p-4 bg-white border rounded-4 shadow-sm h-100 d-flex flex-column transition-hover">
             <div class="display-5 mb-3">📦</div>
-            <h5 class="fw-bold">Danh sách</h5>
-            <p class="text-muted small mb-4">Xem danh mục vật tư y tế hiện có trong kho.</p>
+            <h5 class="fw-bold">Vật tư y tế</h5>
+            <p class="text-muted small mb-4">Xem danh sách vật tư lấy trực tiếp từ Database thông qua Repository.</p>
             <a class="btn btn-primary mt-auto" asp-controller="Supplies" asp-action="Index">Xem danh sách</a>
         </div>
     </div>
 
-    <!-- Card Tìm kiếm -->
+    <!-- Card Danh mục (Relationship) -->
     <div class="col-md-3">
         <div class="p-4 bg-white border rounded-4 shadow-sm h-100 d-flex flex-column transition-hover">
-            <div class="display-5 mb-3">🔍</div>
-            <h5 class="fw-bold">Tìm kiếm</h5>
-            <p class="text-muted small mb-4">Tra cứu vật tư theo từ khóa, mức giá, phân loại.</p>
-            <a class="btn btn-outline-primary mt-auto" asp-controller="Supplies" asp-action="Search">Mở tìm kiếm</a>
+            <div class="display-5 mb-3">🗂️</div>
+            <h5 class="fw-bold">Danh mục</h5>
+            <p class="text-muted small mb-4">Minh họa Relationship 1-N bằng Include và AsNoTracking.</p>
+            <a class="btn btn-outline-primary mt-auto" asp-controller="Categories" asp-action="Index">Xem danh mục</a>
         </div>
     </div>
 
-    <!-- Card Thêm mới -->
+    <!-- Card Xuất kho (Transaction) -->
     <div class="col-md-3">
         <div class="p-4 bg-white border rounded-4 shadow-sm h-100 d-flex flex-column transition-hover">
-            <div class="display-5 mb-3">➕</div>
-            <h5 class="fw-bold">Thêm mới</h5>
-            <p class="text-muted small mb-4">Khai báo thông tin vật tư y tế mới vào hệ thống.</p>
-            <a class="btn btn-success mt-auto" asp-controller="Supplies" asp-action="Create">Thêm vật tư</a>
+            <div class="display-5 mb-3">📤</div>
+            <h5 class="fw-bold">Xuất kho</h5>
+            <p class="text-muted small mb-4">Tạo phiếu xuất và trừ tồn kho bọc trong Transaction (Rollback nếu lỗi).</p>
+            <a class="btn btn-warning mt-auto fw-bold" asp-controller="Issues" asp-action="Create">Tạo phiếu xuất</a>
         </div>
     </div>
 
-    <!-- Card Thống kê -->
+    <!-- Card Data Health -->
     <div class="col-md-3">
         <div class="p-4 bg-white border rounded-4 shadow-sm h-100 d-flex flex-column transition-hover">
-            <div class="display-5 mb-3">📊</div>
-            <h5 class="fw-bold">Thống kê</h5>
-            <p class="text-muted small mb-4">Báo cáo tổng quan tình hình giá trị và tồn kho.</p>
-            <a class="btn btn-info text-white mt-auto" asp-controller="Supplies" asp-action="Stats">Xem báo cáo</a>
+            <div class="display-5 mb-3">🩺</div>
+            <h5 class="fw-bold">Data Health</h5>
+            <p class="text-muted small mb-4">Kiểm tra kết nối Database, trạng thái Migration và dữ liệu Seed.</p>
+            <a class="btn btn-info text-white mt-auto" asp-controller="DataHealth" asp-action="Index">Kiểm tra DB</a>
         </div>
     </div>
 </div>

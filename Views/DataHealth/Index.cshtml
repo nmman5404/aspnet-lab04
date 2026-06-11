@@ -1,0 +1,33 @@
+@{ ViewData["Title"] = "Data Health"; }
+
+<div class="page-header">
+    <h2 class="page-title">Sức khỏe Dữ liệu (Data Health)</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="fw-bold">Kiểm tra kết nối Database (EF Core SQLite)</h5>
+                <hr />
+                <p>Trạng thái kết nối: 
+                    @if (ViewBag.IsDbConnected) { <span class="badge bg-success">Healthy (Thành công)</span> }
+                    else { <span class="badge bg-danger">Unhealthy (Thất bại)</span> }
+                </p>
+                <p>Tổng số vật tư (Seed Data): <strong>@ViewBag.TotalSupplies</strong></p>
+                <p>Tổng số danh mục (Seed Data): <strong>@ViewBag.TotalCategories</strong></p>
+                
+                <div class="alert alert-info mt-3">
+                    <strong>Checklist Lab 04:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>✅ Áp dụng Service & Repository Pattern</li>
+                        <li>✅ Entity Mapping & Relationship 1-N</li>
+                        <li>✅ Options Pattern (đọc cấu hình từ appsettings)</li>
+                        <li>✅ AsNoTracking cho các câu query chỉ đọc</li>
+                        <li>✅ Transaction khi xuất kho vật tư</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

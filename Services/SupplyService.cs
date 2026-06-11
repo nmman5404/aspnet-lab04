@@ -1,48 +1,108 @@
 using MedicalSupplies.Mvc.Models;
+using MedicalSupplies.Mvc.Options;
+using MedicalSupplies.Mvc.Repositories;
 using MedicalSupplies.Mvc.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace MedicalSupplies.Mvc.Services;
 
-public class SupplyService
+public class SupplyService : ISupplyService
 {
-    private readonly List<Supply> _supplies = new()
+    private readonly ISupplyRepository _supplyRepository;
+    private readonly AppSettings _settings;
+
+    public SupplyService(ISupplyRepository supplyRepository, IOptions<AppSettings> options)
     {
-        new Supply { Id = 1, Sku = "MED-MSK-01", Name = "Khẩu trang y tế", Category = "Bảo hộ cá nhân", Supplier = "3M Medical", UnitPrice = 15000, Quantity = 500, MinStock = 100, LastUpdatedAt = DateTime.Now },
-        new Supply { Id = 2, Sku = "MED-GLV-02", Name = "Găng tay y tế", Category = "Bảo hộ cá nhân", Supplier = "VGlove", UnitPrice = 85000, Quantity = 20, MinStock = 50, LastUpdatedAt = DateTime.Now },
-        new Supply { Id = 3, Sku = "MED-SYR-03", Name = "Bơm tiêm", Category = "Vật tư tiêu hao", Supplier = "Vinahankook", UnitPrice = 2000, Quantity = 0, MinStock = 200, LastUpdatedAt = DateTime.Now },
-        new Supply { Id = 4, Sku = "MED-BND-04", Name = "Băng gác cuộn", Category = "Sơ cứu", Supplier = "Bảo Thạch", UnitPrice = 12000, Quantity = 300, MinStock = 50, LastUpdatedAt = DateTime.Now }
-    };
+        _supplyRepository = supplyRepository;
+        _settings = options.Value;
+    }
 
-    public List<Supply> GetAll() => _supplies;
-
-    public Supply? GetById(int id) => _supplies.FirstOrDefault(s => s.Id == id);
-
-    public SupplyStatsViewModel GetStats()
-{
-    int totalSupplies = _supplies.Count;
-    int totalQuantity = _supplies.Sum(s => s.Quantity);
-    decimal totalValue = _supplies.Sum(s => s.UnitPrice * s.Quantity);
-    var inventoryValues = _supplies.Select(s => s.UnitPrice * s.Quantity).ToList();
-
-    return new SupplyStatsViewModel
+    public async Task<List<SupplyListItemViewModel>> GetSupplyListAsync()
     {
-        TotalSupplies = totalSupplies,
-        TotalQuantity = totalQuantity,
-        TotalInventoryValue = totalValue,
-        OutOfStockCount = _supplies.Count(s => s.Quantity <= 0),
-        NeedReorderCount = _supplies.Count(s => s.Quantity > 0 && s.Quantity <= s.MinStock),
-        NormalStockCount = _supplies.Count(s => s.Quantity > s.MinStock),
-        MaxInventoryValue = inventoryValues.Any() ? inventoryValues.Max() : 0,
-        AvgInventoryValue = totalSupplies > 0 ? totalValue / totalSupplies : 0,
-        AvgQuantity = totalSupplies > 0 ? (double)totalQuantity / totalSupplies : 0
-    };
-}
-    // Bổ sung hàm này vào bên trong class SupplyService hiện tại của bạn
-    public void Add(Supply supply)
+        var supplies = await _supplyRepository.GetAllReadOnlyAsync();
+        return supplies.Select(MapToListItem).ToList();
+    }
+
+    public async Task<SupplyDetailViewModel?> GetSupplyDetailAsync(int id)
     {
-        // Tự động tăng ID lên 1 so với ID lớn nhất hiện tại
-        supply.Id = _supplies.Any() ? _supplies.Max(s => s.Id) + 1 : 1;
-        supply.LastUpdatedAt = DateTime.Now;
-        _supplies.Add(supply);
+        var supply = await _supplyRepository.GetByIdAsync(id);
+        if (supply == null) return null;
+
+        return new SupplyDetailViewModel
+        {
+            Id = supply.Id, Sku = supply.Sku, Name = supply.Name,
+            Category = supply.Category?.Name ?? "N/A", Supplier = supply.Supplier,
+            UnitPrice = supply.UnitPrice, Quantity = supply.Quantity,
+            MinStock = _settings.LowStockThreshold, // Cấu hình từ appsettings
+            LastUpdatedAt = supply.LastUpdatedAt
+        };
+    }
+
+    public async Task CreateSupplyAsync(SupplyCreateViewModel model)
+    {
+        var newSupply = new Supply
+        {
+            Sku = model.Sku, Name = model.Name,
+            CategoryId = 1, // Tạm thời hardcode Category 1 cho chức năng Create, phần sau sẽ xử lý Form Select
+            Supplier = model.Supplier, UnitPrice = model.UnitPrice,
+            Quantity = model.Quantity, MinStock = model.MinStock,
+            LastUpdatedAt = DateTime.Now
+        };
+
+        await _supplyRepository.AddAsync(newSupply);
+        await _supplyRepository.SaveChangesAsync();
+    }
+
+    public async Task<SupplySearchViewModel> SearchSuppliesAsync(SupplySearchViewModel query)
+    {
+        var data = _supplyRepository.GetQueryable();
+
+        if (!string.IsNullOrEmpty(query.Keyword))
+            data = data.Where(s => s.Name.Contains(query.Keyword) || s.Sku.Contains(query.Keyword));
+        
+        if (!string.IsNullOrEmpty(query.Category))
+            data = data.Where(s => s.Category!.Name.Contains(query.Category));
+            
+        if (!string.IsNullOrEmpty(query.Supplier))
+            data = data.Where(s => s.Supplier.Contains(query.Supplier));
+
+        if (query.MinPrice.HasValue)
+            data = data.Where(s => s.UnitPrice >= query.MinPrice.Value);
+
+        if (query.MaxPrice.HasValue)
+            data = data.Where(s => s.UnitPrice <= query.MaxPrice.Value);
+
+        var results = await data.ToListAsync();
+        query.Results = results.Select(MapToListItem).ToList();
+        return query;
+    }
+
+    public async Task<SupplyStatsViewModel> GetStatsAsync()
+    {
+        var data = await _supplyRepository.GetAllReadOnlyAsync();
+        int totalSupplies = data.Count;
+        int totalQuantity = data.Sum(s => s.Quantity);
+        decimal totalValue = data.Sum(s => s.UnitPrice * s.Quantity);
+
+        return new SupplyStatsViewModel
+        {
+            TotalSupplies = totalSupplies, TotalQuantity = totalQuantity, TotalInventoryValue = totalValue,
+            OutOfStockCount = data.Count(s => s.Quantity <= 0),
+            NeedReorderCount = data.Count(s => s.Quantity > 0 && s.Quantity <= _settings.LowStockThreshold),
+            NormalStockCount = data.Count(s => s.Quantity > _settings.LowStockThreshold),
+            AvgInventoryValue = totalSupplies > 0 ? totalValue / totalSupplies : 0,
+            AvgQuantity = totalSupplies > 0 ? (double)totalQuantity / totalSupplies : 0
+        };
+    }
+
+    private SupplyListItemViewModel MapToListItem(Supply s)
+    {
+        return new SupplyListItemViewModel
+        {
+            Id = s.Id, Sku = s.Sku, Name = s.Name,
+            Category = s.Category?.Name ?? "N/A", UnitPrice = s.UnitPrice,
+            Quantity = s.Quantity, MinStock = _settings.LowStockThreshold
+        };
     }
 }
