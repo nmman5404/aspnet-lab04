@@ -61,4 +61,12 @@ public class IssueService : IIssueService
             throw; // Ném lỗi ra ngoài để Controller hiển thị
         }
     }
+
+    public async Task<List<IssueListItemViewModel>> GetIssueHistoryAsync() {
+    var issues = await _context.IssueTickets.AsNoTracking().OrderByDescending(i => i.CreatedAt).ToListAsync();
+    return issues.Select(i => new IssueListItemViewModel {
+        Id = i.Id, CreatedAtText = i.CreatedAt.ToString("dd/MM/yyyy HH:mm"),
+        Note = i.Note, TotalAmount = i.TotalAmount
+    }).ToList();
+}
 }

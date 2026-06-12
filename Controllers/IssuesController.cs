@@ -47,4 +47,10 @@ public class IssuesController : Controller
             return View(model);
         }
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Index() {
+        var history = await _issueService.GetIssueHistoryAsync();
+        return View(history);
+    }
 }

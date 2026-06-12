@@ -1,0 +1,14 @@
+@model List<MedicalSupplies.Mvc.ViewModels.IssueListItemViewModel>
+@{ ViewData["Title"] = "Lịch sử xuất kho"; }
+<div class="page-header">
+    <h2 class="page-title">Lịch sử Phiếu Xuất Kho</h2>
+    <a class="btn btn-warning fw-bold" asp-action="Create">Tạo phiếu xuất mới</a>
+</div>
+<table class="table table-bordered bg-white shadow-sm">
+    <thead><tr><th>Mã Phiếu</th><th>Thời gian</th><th>Ghi chú</th><th>Tổng giá trị</th></tr></thead>
+    <tbody>
+        @foreach (var item in Model) {
+            <tr><td>#@item.Id</td><td>@item.CreatedAtText</td><td>@item.Note</td><td class="text-primary fw-bold">@item.TotalAmount.ToString("N0") VND</td></tr>
+        }
+    </tbody>
+</table>

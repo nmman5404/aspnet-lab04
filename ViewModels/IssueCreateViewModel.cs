@@ -11,5 +11,5 @@ public class IssueCreateViewModel
     [Range(1, 10000, ErrorMessage = "Số lượng xuất phải từ 1 đến 10.000")]
     public int Quantity { get; set; }
 
-    public string Note { get; set; } = string.Empty;
+    public string? Note { get; set; } = string.Empty;
 }

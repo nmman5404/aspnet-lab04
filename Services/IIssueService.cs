@@ -5,4 +5,6 @@ namespace MedicalSupplies.Mvc.Services;
 public interface IIssueService
 {
     Task CreateIssueAsync(IssueCreateViewModel model);
+    Task<List<IssueListItemViewModel>> GetIssueHistoryAsync();
 }
+
