@@ -1,21 +1,25 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MedicalSupplies.Mvc.Models;
+using MedicalSupplies.Mvc.Services;
 
 namespace MedicalSupplies.Mvc.Controllers;
 
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
-
-    public HomeController(ILogger<HomeController> logger)
+    private readonly ISupplyService _supplyService;
+    public HomeController(ILogger<HomeController> logger, ISupplyService supplyService)
     {
         _logger = logger;
+        _supplyService = supplyService;
     }
 
-    // Action này bắt buộc phải có để render ra file Views/Home/Index.cshtml
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
+        // Lấy thống kê truyền ra trang chủ
+        var stats = await _supplyService.GetStatsAsync();
+        ViewBag.Stats = stats;
         return View();
     }
 

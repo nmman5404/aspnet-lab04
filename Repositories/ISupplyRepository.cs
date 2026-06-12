@@ -11,4 +11,10 @@ public interface ISupplyRepository
     
     // Tìm kiếm và Thống kê
     IQueryable<Supply> GetQueryable(); 
+
+    Task<List<Supply>> GetTrashAsync();
+    Task<Supply?> GetByIdWithDeletedAsync(int id);
+    void SetOriginalRowVersion(Supply supply, byte[] rowVersion);
+
+    Task<bool> CheckSkuExistsAsync(string sku);
 }

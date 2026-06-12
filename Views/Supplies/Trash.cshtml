@@ -1,0 +1,46 @@
+@model List<MedicalSupplies.Mvc.ViewModels.SupplyTrashItemViewModel>
+
+@{ ViewData["Title"] = "Thùng rác vật tư"; }
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title text-danger">Thùng rác (Trash)</h2>
+        <p class="page-description">Danh sách các vật tư y tế đã bị xóa mềm (IsDeleted = true).</p>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Quay lại danh sách</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success shadow-sm">@TempData["SuccessMessage"]</div>
+}
+
+<table class="table table-bordered bg-white shadow-sm mt-3">
+    <thead class="table-light">
+        <tr><th>ID</th><th>SKU</th><th>Tên vật tư</th><th>Ngày xóa</th><th>Thao tác</th></tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="5" class="text-center text-muted py-4">Thùng rác trống.</td></tr>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td class="fw-bold text-secondary">@item.Sku</td>
+                    <td class="fw-bold">@item.Name</td>
+                    <td class="text-danger">@item.DeletedAtText</td>
+                    <td>
+                        <form asp-action="Restore" asp-route-id="@item.Id" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-success fw-bold">Khôi phục (Restore)</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

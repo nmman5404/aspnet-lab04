@@ -1,0 +1,35 @@
+
+@model MedicalSupplies.Mvc.ViewModels.SupplyAdjustStockViewModel
+@{ ViewData["Title"] = "Điều chỉnh tồn kho"; }
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white fw-bold">Điều Chỉnh Nhanh Tồn Kho</div>
+            <div class="card-body">
+                <p>Vật tư: <strong>@Model.Name</strong> (SKU: @Model.Sku)</p>
+                
+                <form asp-action="AdjustStock" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <!-- TRƯỜNG ẨN CỰC KỲ QUAN TRỌNG CHO CONCURRENCY -->
+                    <input type="hidden" asp-for="RowVersion" />
+
+                    <input type="hidden" asp-for="Name" />
+                    <input type="hidden" asp-for="Sku" />
+
+                    <div asp-validation-summary="All" class="text-danger fw-bold mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Quantity" class="form-label fw-bold">Tồn kho thực tế hiện tại</label>
+                        <input asp-for="Quantity" class="form-control" type="number" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 fw-bold">Cập nhật ngay</button>
+                    <a asp-action="Index" class="btn btn-light w-100 mt-2">Hủy bỏ</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

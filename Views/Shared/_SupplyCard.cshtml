@@ -13,9 +13,10 @@
             <span class="@Model.StockStatusClass">@Model.StockStatus</span>
         </div>
     </div>
-    <div class="card-footer bg-transparent border-0 pt-0">
-        <a asp-controller="Supplies" asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-light w-100" style="border: 1px solid #e5e7eb; border-radius: 8px;">
-            Xem chi tiết
-        </a>
+    <div class="card-footer bg-transparent border-0 pt-0 d-flex flex-wrap gap-2">
+        <a asp-controller="Supplies" asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-sm btn-light flex-grow-1" style="border: 1px solid #e5e7eb;">Xem</a>
+        <a asp-controller="Supplies" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary flex-grow-1">Sửa</a>
+        <a asp-controller="Supplies" asp-action="AdjustStock" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-success w-100">Cập nhật Kho</a>
+        <a asp-controller="Supplies" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger w-100">Xóa</a>
     </div>
 </div>

@@ -1,0 +1,24 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyDetailViewModel
+
+@{ ViewData["Title"] = "Xác nhận xóa vật tư"; }
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white fw-bold">
+                <i class="bi bi-exclamation-triangle"></i> Cảnh báo: Xác nhận xóa
+            </div>
+            <div class="card-body">
+                <p class="fs-5">Bạn có chắc chắn muốn xóa vật tư <strong>@Model.Name</strong> (SKU: @Model.Sku)?</p>
+                <p class="text-muted small">Hành động này là Xóa mềm (Soft Delete). Bạn vẫn có thể khôi phục lại dữ liệu này trong Thùng rác.</p>
+                
+                <form asp-action="Delete" method="post" class="mt-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger fw-bold px-4">Đồng ý Xóa</button>
+                    <a asp-action="Index" class="btn btn-light ms-2">Hủy bỏ</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

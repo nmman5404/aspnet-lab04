@@ -1,0 +1,78 @@
+@model MedicalSupplies.Mvc.ViewModels.SupplyEditViewModel
+
+@{
+    ViewData["Title"] = "Sửa thông tin vật tư";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Chỉnh sửa Vật tư y tế</h2>
+        <p class="page-description">Cập nhật thông tin chi tiết. Áp dụng cơ chế chống đụng độ (Concurrency - RowVersion).</p>
+    </div>
+    <a class="btn btn-light" asp-action="Index">Quay lại danh sách</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <form class="p-4 bg-white shadow-sm rounded-3 border" asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            
+            <!-- TRƯỜNG ẨN BẮT BUỘC PHẢI CÓ -->
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="RowVersion" />
+
+            <div asp-validation-summary="All" class="text-danger mb-3 fw-bold"></div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Sku" class="form-label fw-bold">Mã SKU</label>
+                    <input asp-for="Sku" class="form-control" />
+                    <span asp-validation-for="Sku" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label fw-bold">Tên vật tư</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Category" class="form-label fw-bold">Nhóm phân loại</label>
+                    <input asp-for="Category" class="form-control" />
+                    <span asp-validation-for="Category" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Supplier" class="form-label fw-bold">Nhà cung cấp</label>
+                    <input asp-for="Supplier" class="form-control" />
+                    <span asp-validation-for="Supplier" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label asp-for="UnitPrice" class="form-label fw-bold">Đơn giá (VND)</label>
+                    <input asp-for="UnitPrice" class="form-control" type="number" />
+                    <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Quantity" class="form-label fw-bold">Tồn kho hiện tại</label>
+                    <input asp-for="Quantity" class="form-control" type="number" />
+                    <span asp-validation-for="Quantity" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MinStock" class="form-label fw-bold">Mức tồn tối thiểu</label>
+                    <input asp-for="MinStock" class="form-control" type="number" />
+                    <span asp-validation-for="MinStock" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4 fw-bold">Lưu Thay Đổi</button>
+            <a class="btn btn-secondary ms-2" asp-action="Index">Hủy bỏ</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

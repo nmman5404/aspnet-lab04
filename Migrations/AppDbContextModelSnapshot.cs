@@ -106,6 +106,15 @@ namespace MedicalSupplies.Mvc.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("LastUpdatedAt")
                         .HasColumnType("TEXT");
 
@@ -120,6 +129,12 @@ namespace MedicalSupplies.Mvc.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("INTEGER");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("BLOB");
+
                     b.Property<string>("Sku")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -132,9 +147,15 @@ namespace MedicalSupplies.Mvc.Migrations
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("Sku")
+                        .IsUnique();
 
                     b.ToTable("Supplies");
 
@@ -143,10 +164,13 @@ namespace MedicalSupplies.Mvc.Migrations
                         {
                             Id = 1,
                             CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
                             LastUpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MinStock = 100,
                             Name = "Khẩu trang N95",
                             Quantity = 500,
+                            RowVersion = new byte[0],
                             Sku = "MED-MSK-01",
                             Supplier = "3M Medical",
                             UnitPrice = 15000m
@@ -155,10 +179,13 @@ namespace MedicalSupplies.Mvc.Migrations
                         {
                             Id = 2,
                             CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
                             LastUpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MinStock = 50,
                             Name = "Găng tay y tế",
                             Quantity = 20,
+                            RowVersion = new byte[0],
                             Sku = "MED-GLV-02",
                             Supplier = "VGlove",
                             UnitPrice = 85000m
@@ -167,10 +194,13 @@ namespace MedicalSupplies.Mvc.Migrations
                         {
                             Id = 3,
                             CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
                             LastUpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MinStock = 200,
                             Name = "Bơm tiêm 5ml",
                             Quantity = 1000,
+                            RowVersion = new byte[0],
                             Sku = "MED-SYR-03",
                             Supplier = "Vinahankook",
                             UnitPrice = 2000m
