@@ -180,7 +180,8 @@ public class SupplyService : ISupplyService
         supply.MinStock = model.MinStock;
         supply.UpdatedAt = DateTime.Now;
 
-        // FIX tương tự cho chức năng Edit
+        supply.RowVersion = Guid.NewGuid().ToByteArray();
+
         string safeRowVersion = model.RowVersion ?? "";
         _supplyRepository.SetOriginalRowVersion(supply, Convert.FromBase64String(safeRowVersion));
 
@@ -210,7 +211,8 @@ public class SupplyService : ISupplyService
         supply.Quantity = model.Quantity;
         supply.UpdatedAt = DateTime.Now;
 
-        // FIX: Xử lý an toàn trường hợp Model Binding tự ép chuỗi rỗng thành null
+        supply.RowVersion = Guid.NewGuid().ToByteArray();
+        
         string safeRowVersion = model.RowVersion ?? "";
         
         _supplyRepository.SetOriginalRowVersion(supply, Convert.FromBase64String(safeRowVersion));
@@ -219,8 +221,8 @@ public class SupplyService : ISupplyService
         return true;
     }
 
-    public Task<bool> CheckSkuExistsAsync(string sku)
+    public Task<bool> CheckSkuExistsAsync(string sku, int? excludeId = null)
     {
-        return _supplyRepository.CheckSkuExistsAsync(sku);
+        return _supplyRepository.CheckSkuExistsAsync(sku, excludeId);
     }
 }

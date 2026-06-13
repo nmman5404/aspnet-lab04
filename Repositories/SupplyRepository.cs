@@ -60,9 +60,16 @@ public class SupplyRepository : ISupplyRepository
         _context.Entry(supply).Property(s => s.RowVersion).OriginalValue = rowVersion;
     }
 
-    public Task<bool> CheckSkuExistsAsync(string sku)
+    public Task<bool> CheckSkuExistsAsync(string sku, int? excludeId = null)
     {
-        return _context.Supplies.IgnoreQueryFilters()
-                       .AnyAsync(s => s.Sku == sku);
+        var query = _context.Supplies.IgnoreQueryFilters().Where(s => s.Sku == sku);
+        
+        // Nếu đang ở màn hình Sửa (có excludeId), ta bỏ qua việc so sánh với chính nó
+        if (excludeId.HasValue)
+        {
+            query = query.Where(s => s.Id != excludeId.Value);
+        }
+        
+        return query.AnyAsync();
     }
 }

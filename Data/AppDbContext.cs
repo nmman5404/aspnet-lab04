@@ -24,7 +24,7 @@ public class AppDbContext : DbContext
         // 2. Cấu hình RowVersion cho Concurrency
         modelBuilder.Entity<Supply>()
             .Property(s => s.RowVersion)
-            .IsRowVersion();
+            .IsConcurrencyToken();
 
         // 3. Global Query Filter: Mặc định luôn luôn ẩn các vật tư đã bị xóa mềm
         modelBuilder.Entity<Supply>()

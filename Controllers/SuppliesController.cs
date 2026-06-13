@@ -65,7 +65,6 @@ public class SuppliesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // 1. Màn hình xác nhận xóa (GET)
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
@@ -74,7 +73,6 @@ public class SuppliesController : Controller
         return View(supply);
     }
 
-    // 2. Chức năng Xóa mềm (POST)
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -86,7 +84,6 @@ public class SuppliesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // 3. Màn hình Thùng rác (GET)
     [HttpGet]
     public async Task<IActionResult> Trash()
     {
@@ -94,7 +91,6 @@ public class SuppliesController : Controller
         return View(trash);
     }
 
-    // 4. Chức năng Khôi phục (POST)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Restore(int id)
@@ -106,7 +102,6 @@ public class SuppliesController : Controller
         return RedirectToAction(nameof(Trash));
     }
 
-    // --- CHỨC NĂNG EDIT ---
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -122,6 +117,13 @@ public class SuppliesController : Controller
         if (id != model.Id) return NotFound();
         if (!ModelState.IsValid) return View(model);
 
+        bool isSkuExists = await _supplyService.CheckSkuExistsAsync(model.Sku, model.Id);
+        if (isSkuExists)
+        {
+            ModelState.AddModelError("Sku", "Lỗi nghiệp vụ: Mã SKU này đã được sử dụng cho một vật tư khác (hoặc đang nằm trong thùng rác)!");
+            return View(model);
+        }
+        
         try
         {
             var success = await _supplyService.UpdateSupplyAsync(model);
@@ -137,7 +139,6 @@ public class SuppliesController : Controller
         }
     }
 
-    // --- CHỨC NĂNG ADJUST STOCK (BONUS FEATURE) ---
     [HttpGet]
     public async Task<IActionResult> AdjustStock(int id)
     {

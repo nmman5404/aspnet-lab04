@@ -20,5 +20,5 @@ public interface ISupplyService
     Task<SupplyAdjustStockViewModel?> GetSupplyForAdjustStockAsync(int id);
     Task<bool> AdjustStockAsync(SupplyAdjustStockViewModel model);
 
-    Task<bool> CheckSkuExistsAsync(string sku);
+    Task<bool> CheckSkuExistsAsync(string sku, int? excludeId = null);
 }

@@ -16,5 +16,5 @@ public interface ISupplyRepository
     Task<Supply?> GetByIdWithDeletedAsync(int id);
     void SetOriginalRowVersion(Supply supply, byte[] rowVersion);
 
-    Task<bool> CheckSkuExistsAsync(string sku);
+    Task<bool> CheckSkuExistsAsync(string sku, int? excludeId = null);
 }

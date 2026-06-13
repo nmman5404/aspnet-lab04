@@ -30,6 +30,5 @@ public class Supply
     public DateTime? DeletedAt { get; set; }
 
     // Concurrency Token (Chống đụng độ dữ liệu - Last Save Wins)
-    [Timestamp]
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 }
